@@ -83,6 +83,7 @@ class TestMetasp:
         system: str,
         command_line_args: list[str],
         expected_models: list[list[str]],
+        name: str | None = None,
     ) -> None:
         """Initialize a Metasp test case with the given file, system, command line arguments, and expected models."""
         self.file = file
@@ -91,6 +92,7 @@ class TestMetasp:
         self.expected_models = expected_models
         self.status = StatusInfo(TestStatus.PENDING)
         self.obtained_models: list[list[str]] = []
+        self.test_name = name
 
     @property
     def root_dir(self) -> str:
@@ -99,6 +101,11 @@ class TestMetasp:
 
     @property
     def name(self) -> str:
+        """Return the name of the test file."""
+        return self.file + (f" ({self.test_name})" if self.test_name else "")
+
+    @property
+    def file_name(self) -> str:
         """Return the name of the test file."""
         return os.path.basename(self.file)
 
@@ -170,6 +177,7 @@ class TestMetasp:
         reading_command = False
         system: str | None = None
         tests: list[TestMetasp] = []
+        name: str | None = None
         with open(file_path, "r", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
@@ -180,13 +188,21 @@ class TestMetasp:
                         if system is None:
                             raise ValueError("Test case is missing a system command.")
                         tests.append(
-                            cls(file=file_path, system=system, command_line_args=args, expected_models=expected_models)
+                            cls(
+                                file=file_path,
+                                system=system,
+                                command_line_args=args,
+                                expected_models=expected_models,
+                                name=name,
+                            )
                         )
                         expected_models = []
                         system = None
+                        name = None
                     reading_test = True
                     reading_command = True
                     reading_test = True
+                    name = line[8:].strip() or None
                     continue
                 if reading_test and not line.startswith("%"):
                     log.error("Invalid test format in file %s", file_path)
@@ -222,13 +238,12 @@ class TestMetasp:
                     log.error(FORMAT)
                     raise ValueError(f"Unexpected format in test file: {line}")
 
-        # if not reading_test:
-        #     log.warning("No test comments found in the test file. %s", file_path)
-        #     log.warning(FORMAT)
         if reading_test:
             if system is None:
                 raise ValueError("Test case is missing a system command.")
-            tests.append(cls(file=file_path, system=system, command_line_args=args, expected_models=expected_models))
+            tests.append(
+                cls(file=file_path, system=system, command_line_args=args, expected_models=expected_models, name=name)
+            )
         return tests
 
     def print_fail(self, s: str) -> None:
@@ -274,14 +289,14 @@ class TestMetasp:
     def print_result(self) -> None:
         """Print the result of the test case to the standard output."""
         if self.status.status == TestStatus.PASS:
-            print(color(f"✓ Test {self.file} passed.", "green"))
+            print(color(f"✓ Test {self.name} passed.", "green"))
         elif self.status.status == TestStatus.PENDING:
-            print(color(f"? Test {self.file} status is pending. No result to print.", "yellow"))
+            print(color(f"? Test {self.name} status is pending. No result to print.", "yellow"))
         elif self.status.status == TestStatus.FAIL:
             expected_models = "\n\t\t" + "\n\t\t".join([f"    - {' '.join(model)}" for model in self.expected_models])
             obtained_models = "\n\t\t" + "\n\t\t".join([f"    - {' '.join(model)}" for model in self.obtained_models])
             error_message = f"""
-✗ Test {self.file} failed.\n
+✗ Test {self.name} failed.\n
     Reason:          {self.status.message}
     Arguments:       {self.command_line_args_relative}
     Command:         {self.command}
@@ -293,9 +308,7 @@ class TestMetasp:
     @property
     def command(self) -> str:
         """Return the command to run the test case using the Metasp solver."""
-        return (
-            f"cd {self.root_dir}; metasp solve {self.system} {' '.join(self.command_line_args_relative)} {self.name} 0"
-        )
+        return f"cd {self.root_dir}; metasp solve {self.system} {' '.join(self.command_line_args_relative)} {self.file_name} 0"
 
 
 def run_tests(command_line: list[str], current_path: str | None = None) -> bool:
