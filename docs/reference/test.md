@@ -32,9 +32,6 @@ Tests are defined in the ASP instance file using line comments with the followin
 
     You can define multiple tests in the same file, each test will be run separately and the expected output will be checked against the actual output.
 
-!!! tip "Naming"
-
-    Instances with a test definition should be named "name.test.lp" to easily identify them as test instances, and in order for the automatic test discovery to find them when running the tests.
 
 !!! tip "Usage"
 
@@ -51,9 +48,9 @@ Tests are defined in the ASP instance file using line comments with the followin
 
     Following the example from the [quick start guide](../../use/quick-start), we can define a test for the following instance:
 
-    `examples/bool/tests/not_nested.test.lp`
+    `examples/bool/tests/not_nested.lp`
     ```clingo
-    --8<-- "examples/bool/tests/not_nested.test.lp"
+    --8<-- "examples/bool/tests/not_nested.lp"
     ```
 
 ## Running tests
@@ -64,27 +61,27 @@ To run the tests defined in the instance files, use the following command:
 metasp test
 ```
 
-This command will automatically discover all the instances in the current directory with test definitions (files with extension `.test.lp`) and run the tests defined in them, checking if the expected output matches the actual output.
+This command will automatically discover all the instances in the current directory with test definitions (files with extension `.lp` that containt `% #TEST`) and run the tests defined in them, checking if the expected output matches the actual output.
 
 You can also specify specific test files to run by providing them as arguments:
 
 ```bash
-metasp test <file>.test.lp
+metasp test <file>.lp
 ```
 
 
 !!! example
 
-    If we run the tests for the instance defined in `examples/bool/tests/not_nested.test.lp` we will get the following output:
+    If we run the tests for the instance defined in `examples/bool/tests/not_nested.lp` we will get the following output:
 
     ```bash
-    > metasp test examples/bool/tests/not_nested.test.lp
+    > metasp test examples/bool/tests/not_nested.lp
 
     ========================================
-    Running test 'not_nested.test.lp'
+    Running test 'not_nested.lp'
     ========================================
     Metasp (<class 'metasp.app.ClingoApp'>) version 5.8.0
-    Reading from examples/bool/tests/not_nested.test.lp
+    Reading from examples/bool/tests/not_nested.lp
     Solving...
     Answer: 1 (Time: 0.149s)
     WARNING:  - nested_negation(__not(__not(a)))
@@ -99,7 +96,7 @@ metasp test <file>.test.lp
     Calls        : 1
     Time         : 0.150s (Solving: 0.00s 1st Model: 0.00s Unsat: 0.00s)
     CPU Time     : 0.142s
-    ✓ Test 'not_nested.test.lp' passed.
+    ✓ Test 'not_nested.lp' passed.
 
     -----------------------
     TEST Results: ✓

@@ -28,7 +28,7 @@ metasp ui -h
     The UI for the [Boolean extension](../../examples/bool) can be opened with the following command:
 
     ```console
-    metasp ui examples/bool/tests/and_not.test.lp --meta-config examples/bool/config.yml
+    metasp ui examples/bool/tests/and_not.lp --meta-config examples/bool/config.yml
     ```
 
     <img src="https://github.com/potassco/metasp/blob/master/examples/bool/ui.gif?raw=true">

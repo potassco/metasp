@@ -52,7 +52,7 @@ class StatusInfo:
 def find_test_files(current_path: str | None = None) -> list[str]:
     """
     Find all test files in the current directory and its subdirectories.
-    Test files are identified by the .test.lp extension.
+    Test files are identified by the .lp extension and contain test definitions.
 
     Args:
         current_path (Optional[str]): The path to start searching for test files. Defaults to the current
@@ -65,8 +65,10 @@ def find_test_files(current_path: str | None = None) -> list[str]:
         current_path = os.getcwd()
     test_files = []
     for root, _, files in os.walk(current_path):
+        if root.endswith("out"):  # Skip metasp output directory
+            continue
         for file in files:
-            if file.endswith(".test.lp"):
+            if file.endswith(".lp"):
                 relative_path = os.path.relpath(os.path.join(root, file), current_path)
                 test_files.append(relative_path)
     return test_files
@@ -133,7 +135,7 @@ class TestMetasp:
         Returns:
             list: A list of TestMetasp instances.
         """
-        test_files = [arg for arg in args if arg.endswith(".test.lp") or arg.endswith(".lp")]
+        test_files = [arg for arg in args if arg.endswith(".lp")]
         if len(test_files) == 0:
             log.info(
                 "No test file provided in the command line arguments. Will search for test files in the current "
@@ -220,10 +222,10 @@ class TestMetasp:
                     log.error(FORMAT)
                     raise ValueError(f"Unexpected format in test file: {line}")
 
-        if not reading_test:
-            log.warning("No test comments found in the test file. %s", file_path)
-            log.warning(FORMAT)
-        else:
+        # if not reading_test:
+        #     log.warning("No test comments found in the test file. %s", file_path)
+        #     log.warning(FORMAT)
+        if reading_test:
             if system is None:
                 raise ValueError("Test case is missing a system command.")
             tests.append(cls(file=file_path, system=system, command_line_args=args, expected_models=expected_models))

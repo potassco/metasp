@@ -19,7 +19,7 @@ class TestCli(TestCase):
                 "clingo",
                 "--meta-config",
                 "examples/tel/config.yml",
-                "examples/tel/tests/paper-lights-n2-next.test.lp",
+                "examples/tel/tests/paper-lights-n2-next.lp",
                 "0",
                 "-c",
                 "n=2",
@@ -34,7 +34,7 @@ class TestCli(TestCase):
                 "transform",
                 "--meta-config",
                 "examples/tel/config.yml",
-                "examples/tel/tests/paper-lights-n2-next.test.lp",
+                "examples/tel/tests/paper-lights-n2-next.lp",
                 "-c",
                 "n=2",
             ]
@@ -48,7 +48,7 @@ class TestCli(TestCase):
                 "reify",
                 "--meta-config",
                 "examples/tel/config.yml",
-                "examples/tel/tests/paper-lights-n2-next.test.lp",
+                "examples/tel/tests/paper-lights-n2-next.lp",
                 "-c",
                 "n=2",
             ]
@@ -65,7 +65,7 @@ class TestCli(TestCase):
                 "reify",
                 "--meta-config",
                 "examples/tel/semantics.lp",
-                "examples/tel/tests/paper-lights-n2-next.test.lp",
+                "examples/tel/tests/paper-lights-n2-next.lp",
                 "-c",
                 "n=2",
             ],
@@ -80,7 +80,7 @@ class TestCli(TestCase):
                 "examples/tel/semantics.lp",
                 "--syntax-encoding",
                 "examples/tel/syntax.lp",
-                "examples/tel/tests/paper-lights-n2-next.test.lp",
+                "examples/tel/tests/paper-lights-n2-next.lp",
                 "-c",
                 "n=2",
             ]
@@ -95,7 +95,7 @@ class TestCli(TestCase):
                 "clingo",
                 "--syntax-encoding",
                 "examples/tel/syntax.lp",
-                "examples/tel/tests/paper-lights-n2-next.test.lp",
+                "examples/tel/tests/paper-lights-n2-next.lp",
                 "-c",
                 "n=2",
             ]

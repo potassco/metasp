@@ -1,7 +1,0 @@
-syntax-encoding:
-  - "./syntax.lp"
-semantics-encoding:
-  - "./semantics.lp"
-printer: adel_printer
-python-scripts:
-  - "./print_functions.py"
