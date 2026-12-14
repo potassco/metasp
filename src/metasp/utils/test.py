@@ -67,7 +67,8 @@ def find_test_files(current_path: str | None = None) -> list[str]:
     for root, _, files in os.walk(current_path):
         for file in files:
             if file.endswith(".test.lp"):
-                test_files.append(os.path.join(root, file))
+                relative_path = os.path.relpath(os.path.join(root, file), current_path)
+                test_files.append(relative_path)
     return test_files
 
 
@@ -103,6 +104,21 @@ class TestMetasp:
     def passed(self) -> bool:
         """Return True if the test has passed, False otherwise."""
         return self.status.status == TestStatus.PASS
+
+    @property
+    def command_line_args_relative(self) -> list[str]:
+        """Return the command line arguments with relative paths for .lp files."""
+        args = []
+        for arg in self.command_line_args:
+            if not arg.endswith(".lp"):
+                args.append(arg)
+                continue
+            if os.path.isabs(arg):
+                args.append(arg)
+                continue
+            args.append(os.path.join(self.root_dir, arg))
+
+        return args
 
     @classmethod
     def from_command_line_args(cls, args: list[str], current_path: str | None = None) -> list["TestMetasp"]:
@@ -256,16 +272,16 @@ class TestMetasp:
     def print_result(self) -> None:
         """Print the result of the test case to the standard output."""
         if self.status.status == TestStatus.PASS:
-            print(color(f"✓ Test '{self.name}' passed.", "green"))
+            print(color(f"✓ Test {self.file} passed.", "green"))
         elif self.status.status == TestStatus.PENDING:
-            print(color(f"? Test '{self.name}' status is pending. No result to print.", "yellow"))
+            print(color(f"? Test {self.file} status is pending. No result to print.", "yellow"))
         elif self.status.status == TestStatus.FAIL:
             expected_models = "\n\t\t" + "\n\t\t".join([f"    - {' '.join(model)}" for model in self.expected_models])
             obtained_models = "\n\t\t" + "\n\t\t".join([f"    - {' '.join(model)}" for model in self.obtained_models])
             error_message = f"""
-✗ Test {self.name} failed.\n
+✗ Test {self.file} failed.\n
     Reason:          {self.status.message}
-    Arguments:       {self.command_line_args}
+    Arguments:       {self.command_line_args_relative}
     Command:         {self.command}
     Expected models: {expected_models}
     Obtained models: {obtained_models}
@@ -275,7 +291,9 @@ class TestMetasp:
     @property
     def command(self) -> str:
         """Return the command to run the test case using the Metasp solver."""
-        return f"cd {self.root_dir}; metasp solve {self.system} {' '.join(self.command_line_args)} {self.name} 0"
+        return (
+            f"cd {self.root_dir}; metasp solve {self.system} {' '.join(self.command_line_args_relative)} {self.name} 0"
+        )
 
 
 def run_tests(command_line: list[str], current_path: str | None = None) -> bool:
@@ -300,13 +318,16 @@ def run_tests(command_line: list[str], current_path: str | None = None) -> bool:
         def save_model(model: Model, obtained_models: list[list[str]] = models) -> None:
             obtained_models.append([str(s) for s in model.symbols(shown=True, theory=True)])
 
-        args = test.command_line_args + [test.file, "0"]
+        args = test.command_line_args_relative + [test.file, "0"]
         constants_dict = parse_constants(args)
-        clingo_main(
+        result = clingo_main(
             App_class(constants=constants_dict, on_model=save_model, root_dir=test.root_dir),
             arguments=args,
         )
-        test.run(models)
+        if result not in [30, 20]:
+            test.status = StatusInfo(TestStatus.FAIL, "UNKNOWN RESULT Check logs for errors. ")
+        else:
+            test.run(models)
         test.print_result()
     summary: list[str] = []
     for test in tests:
