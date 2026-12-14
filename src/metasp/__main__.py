@@ -17,7 +17,10 @@ from metasp.system import MetaSystem
 from metasp.utils.logging_utils import configure_logging
 from metasp.utils.parser import get_parser, load_config, parse_constants
 from metasp.utils.test import run_tests
-from metasp.utils.visualization import replace_internal_prefix, visualize_reified_program
+from metasp.utils.visualization import (
+    replace_internal_prefix,
+    visualize_reified_program,
+)
 
 log = logging.getLogger(__name__)
 
@@ -44,7 +47,8 @@ def run(argv: list[str]) -> int:
         if "-h" in argv or "--help" in argv:
             print(
                 "Run the test cases defined in the test file."
-                "If no specific tests file is provided, all test files .test.lp in current directory will be ran."
+                "If no specific tests file is provided,"
+                "all .lp files containing test definitions in current directory will be ran."
             )
             print("Usage: metasp test [test_files]")
             return 1
