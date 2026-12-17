@@ -9,4 +9,5 @@ Handles show predicates which are generated during preprocessing for `#show` dir
         encodings:
             git_link: true
             source: true
+            include_title: false
         start_level: 1

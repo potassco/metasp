@@ -10,4 +10,5 @@ It includes the time argument in the show predicates, which is necessary for enc
         encodings:
             git_link: true
             source: true
+            include_title: false
         start_level: 1
