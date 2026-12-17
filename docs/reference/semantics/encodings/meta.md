@@ -18,4 +18,5 @@ Gives ASP semantics for the reification predicates as done in [How to build your
         encodings:
             git_link: true
             source: true
+            include_title: false
         start_level: 1

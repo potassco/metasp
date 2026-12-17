@@ -10,7 +10,9 @@ Check the [How to build your own ASP system?!](https://arxiv.org/abs/2008.06692)
         glossary:
             include_references: false
         predicate_table: true
-        encodings: false
+        encodings:
+            git_link: true
+            source: true
         start_level: 1
 
 ## Examples

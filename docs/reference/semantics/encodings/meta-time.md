@@ -14,4 +14,5 @@ It can be used instead of [`meta.lp`](./meta.md) when the encoding requires time
         encodings:
             git_link: true
             source: true
+            include_title: false
         start_level: 1
