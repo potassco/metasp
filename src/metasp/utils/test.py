@@ -308,7 +308,8 @@ class TestMetasp:
     @property
     def command(self) -> str:
         """Return the command to run the test case using the Metasp solver."""
-        return f"cd {self.root_dir}; metasp solve {self.system} {' '.join(self.command_line_args_relative)} {self.file_name} 0"
+        relative_command = " ".join(self.command_line_args_relative)
+        return f"cd {self.root_dir}; metasp solve {self.system} {relative_command} {self.file_name} 0"
 
 
 def run_tests(command_line: list[str], current_path: str | None = None) -> bool:
