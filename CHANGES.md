@@ -1,10 +1,13 @@
 # Changes
 
+## v1.1.6
+
 - Statistics for metasp
 - Semantics for explicit HT
 - Subtype check now matching multiple types
 - Fixes on macros
 - Increased flingo version
+- Test files not longer need .test extension
 
 ## v1.0.4
 
